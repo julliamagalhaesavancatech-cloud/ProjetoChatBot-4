@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amor Doce - Doces & Salgados</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        // Configuração do Tailwind para habilitar o dark mode baseado em classe
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para o Chatbot e Modal */
+        .chat-window {
+            display: none;
+            max-height: 400px;
+        }
+        .chat-window.active {
+            display: flex;
+        }
+        #exit-modal {
+            display: none;
+        }
+        #exit-modal.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="bg-pink-50 dark:bg-gray-900 font-sans text-gray-800 dark:text-gray-100 flex flex-col min-h-screen transition-colors duration-300">
+
+    <header class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-40 px-4 py-3 flex items-center justify-between transition-colors duration-300">
+        <div class="flex items-center gap-2">
+            <span class="text-2xl font-bold text-pink-600 dark:text-pink-400">🧁 Amor Doce</span>
+        </div>
+        
+        <h1 id="main-title" class="text-xl md:text-3xl font-extrabold text-pink-500 dark:text-pink-400 tracking-wide absolute left-1/2 transform -translate-x-1/2 hidden sm:block">
+            AMOR DOCE
+        </h1>
+
+        <div class="flex items-center gap-3 sm:gap-4">
+            <div class="flex items-center gap-1 bg-pink-100 dark:bg-gray-700 px-2 py-1 rounded-lg border border-pink-200 dark:border-gray-650">
+                <button onclick="toggleSpeech()" class="text-pink-600 dark:text-pink-400 hover:text-pink-850 dark:hover:text-pink-300 text-lg focus:outline-none" title="Ouvir Página / Parar">
+                    <i id="speech-icon" class="fas fa-volume-up"></i>
+                </button>
+                <select id="voice-gender" class="bg-transparent text-xs text-pink-700 dark:text-pink-300 font-semibold focus:outline-none cursor-pointer">
+                    <option value="female" class="bg-white dark:bg-gray-800">Voz Feminina</option>
+                    <option value="male" class="bg-white dark:bg-gray-800">Voz Masculina</option>
+                </select>
+            </div>
+
+            <button onclick="toggleTheme()" class="text-pink-600 dark:text-pink-400 hover:text-pink-800 dark:hover:text-pink-300 transition text-xl focus:outline-none p-1 rounded-full" title="Alternar Tema">
+                <i id="theme-icon" class="fas fa-moon"></i>
+            </button>
+
+            <button onclick="toggleCart()" class="relative text-pink-600 dark:text-pink-400 hover:text-pink-850 dark:hover:text-pink-300 transition">
+                <i class="fas fa-shopping-cart text-2xl"></i>
+                <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">0</span>
+            </button>
+
+            <button id="menu-btn" class="text-pink-600 dark:text-pink-400 focus:outline-none block">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <div id="mobile-menu" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 transition-opacity">
+        <div class="bg-white dark:bg-gray-800 w-64 h-full p-5 flex flex-col gap-4 shadow-lg transition-colors duration-300">
+            <button id="close-menu" class="self-end text-2xl text-gray-600 dark:text-gray-300">&times;</button>
+            <a href="#doces" onclick="closeMenu()" class="text-lg font-semibold text-pink-600 dark:text-pink-400 hover:underline">Doces</a>
+            <a href="#salgados" onclick="closeMenu()" class="text-lg font-semibold text-pink-600 dark:text-pink-400 hover:underline">Salgados</a>
+            <a href="#" onclick="closeMenu(); toggleCart()" class="text-lg font-semibold text-pink-600 dark:text-pink-400 hover:underline">Meu Carrinho</a>
+        </div>
+    </div>
+
+    <main class="flex-grow container mx-auto px-4 py-8">
+        
+        <div class="text-center my-6 sm:hidden">
+            <h1 class="text-4xl font-extrabold text-pink-500 dark:text-pink-400">AMOR DOCE</h1>
+        </div>
+
+        <section id="doces" class="mb-12">
+            <h2 class="text-2xl font-bold text-pink-700 dark:text-pink-400 border-b-2 border-pink-200 dark:border-pink-900 pb-2 mb-6">Nossos Doces 🍰</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden flex flex-col justify-between p-4 border border-pink-100 dark:border-gray-750 transition-colors duration-300">
+                    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&q=80" alt="Bolo de Chocolate" class="w-full h-40 object-cover rounded-lg mb-4">
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900 dark:text-white">Bolo Supremo</h3>
+                        <p class="text-pink-600 dark:text-pink-400 font-bold text-xl my-2">R$ 12,00</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeQty('doce1', -1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">-</button>
+                            <span id="qty-doce1" class="font-semibold text-gray-800 dark:text-gray-200">1</span>
+                            <button onclick="changeQty('doce1', 1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">+</button>
+                        </div>
+                        <button onclick="addToCart('doce1', 'Bolo Supremo', 12.00)" class="bg-pink-500 hover:bg-pink-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">Adicionar</button>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden flex flex-col justify-between p-4 border border-pink-100 dark:border-gray-750 transition-colors duration-300">
+                    <img src="./img/brigsadeiro gourmet.jpg" alt="Brigadeiro" class="w-full h-40 object-cover rounded-lg mb-4">
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900 dark:text-white">Brigadeiro Gourmet</h3>
+                        <p class="text-pink-600 dark:text-pink-400 font-bold text-xl my-2">R$ 4,50</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeQty('doce2', -1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">-</button>
+                            <span id="qty-doce2" class="font-semibold text-gray-800 dark:text-gray-200">1</span>
+                            <button onclick="changeQty('doce2', 1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">+</button>
+                        </div>
+                        <button onclick="addToCart('doce2', 'Brigadeiro Gourmet', 4.50)" class="bg-pink-500 hover:bg-pink-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">Adicionar</button>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden flex flex-col justify-between p-4 border border-pink-100 dark:border-gray-750 transition-colors duration-300">
+                    <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=400&q=80" alt="Donut" class="w-full h-40 object-cover rounded-lg mb-4">
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900 dark:text-white">Donut Rosa</h3>
+                        <p class="text-pink-600 dark:text-pink-400 font-bold text-xl my-2">R$ 8,00</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeQty('doce3', -1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">-</button>
+                            <span id="qty-doce3" class="font-semibold text-gray-800 dark:text-gray-200">1</span>
+                            <button onclick="changeQty('doce3', 1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">+</button>
+                        </div>
+                        <button onclick="addToCart('doce3', 'Donut Rosa', 8.00)" class="bg-pink-500 hover:bg-pink-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">Adicionar</button>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden flex flex-col justify-between p-4 border border-pink-100 dark:border-gray-750 transition-colors duration-300">
+                    <img src="./img/bolo prestigio.jpg" alt="Bolo de Prestigio" class="w-full h-40 object-cover rounded-lg mb-4">
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900 dark:text-white">Torta de Morango</h3>
+                        <p class="text-pink-600 dark:text-pink-400 font-bold text-xl my-2">R$ 10,00</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeQty('doce4', -1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">-</button>
+                            <span id="qty-doce4" class="font-semibold text-gray-800 dark:text-gray-200">1</span>
+                            <button onclick="changeQty('doce4', 1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">+</button>
+                        </div>
+                        <button onclick="addToCart('doce4', 'Torta de Morango', 10.00)" class="bg-pink-500 hover:bg-pink-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">Adicionar</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="salgados" class="mb-12">
+            <h2 class="text-2xl font-bold text-pink-700 dark:text-pink-400 border-b-2 border-pink-200 dark:border-pink-900 pb-2 mb-6">Nossos Salgados 🍕</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden flex flex-col justify-between p-4 border border-pink-100 dark:border-gray-750 transition-colors duration-300">
+                    <img src="./img/coxinha.jpg" alt="Coxinha" class="w-full h-40 object-cover rounded-lg mb-4">
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900 dark:text-white">Coxinha de Frango</h3>
+                        <p class="text-pink-600 dark:text-pink-400 font-bold text-xl my-2">R$ 6,00</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeQty('salg1', -1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">-</button>
+                            <span id="qty-salg1" class="font-semibold text-gray-800 dark:text-gray-200">1</span>
+                            <button onclick="changeQty('salg1', 1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">+</button>
+                        </div>
+                        <button onclick="addToCart('salg1', 'Coxinha de Frango', 6.00)" class="bg-pink-500 hover:bg-pink-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">Adicionar</button>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden flex flex-col justify-between p-4 border border-pink-100 dark:border-gray-750 transition-colors duration-300">
+                    <img src="./img/empadinha" alt="Empada" class="w-full h-40 object-cover rounded-lg mb-4">
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900 dark:text-white">Empada de Palmito</h3>
+                        <p class="text-pink-600 dark:text-pink-400 font-bold text-xl my-2">R$ 7,00</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeQty('salg2', -1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">-</button>
+                            <span id="qty-salg2" class="font-semibold text-gray-800 dark:text-gray-200">1</span>
+                            <button onclick="changeQty('salg2', 1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">+</button>
+                        </div>
+                        <button onclick="addToCart('salg2', 'Empada de Palmito', 7.00)" class="bg-pink-500 hover:bg-pink-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">Adicionar</button>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden flex flex-col justify-between p-4 border border-pink-100 dark:border-gray-750 transition-colors duration-300">
+                    <img src="./img/pao de queijo.jpg" alt="Pão de Queijo" class="w-full h-40 object-cover rounded-lg mb-4">
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900 dark:text-white">Pão de Queijo Recheado</h3>
+                        <p class="text-pink-600 dark:text-pink-400 font-bold text-xl my-2">R$ 5,50</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeQty('salg3', -1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">-</button>
+                            <span id="qty-salg3" class="font-semibold text-gray-800 dark:text-gray-200">1</span>
+                            <button onclick="changeQty('salg3', 1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">+</button>
+                        </div>
+                        <button onclick="addToCart('salg3', 'Pão de Queijo Recheado', 5.50)" class="bg-pink-500 hover:bg-pink-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">Adicionar</button>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden flex flex-col justify-between p-4 border border-pink-100 dark:border-gray-750 transition-colors duration-300">
+                    <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&q=80" alt="Mini Pizza" class="w-full h-40 object-cover rounded-lg mb-4">
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900 dark:text-white">Mini Pizza</h3>
+                        <p class="text-pink-600 dark:text-pink-400 font-bold text-xl my-2">R$ 8,50</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeQty('salg4', -1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">-</button>
+                            <span id="qty-salg4" class="font-semibold text-gray-800 dark:text-gray-200">1</span>
+                            <button onclick="changeQty('salg4', 1)" class="bg-gray-200 dark:bg-gray-700 text-gray-855 dark:text-gray-200 px-2 py-1 rounded">+</button>
+                        </div>
+                        <button onclick="addToCart('salg4', 'Mini Pizza', 8.50)" class="bg-pink-500 hover:bg-pink-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">Adicionar</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="cart-drawer" class="fixed right-0 top-0 h-full w-80 bg-white dark:bg-gray-800 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-4 bg-pink-600 text-white flex justify-between items-center">
+            <h3 class="text-lg font-bold">Meu Carrinho 🛒</h3>
+            <button onclick="toggleCart()" class="text-2xl font-bold">&times;</button>
+        </div>
+        <div id="cart-items" class="p-4 flex-grow overflow-y-auto space-y-4">
+            <p class="text-gray-500 dark:text-gray-400 text-center">Seu carrinho está vazio.</p>
+        </div>
+        <div class="p-4 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-750">
+            <div class="flex justify-between items-center mb-4">
+                <span class="font-bold text-lg dark:text-white">Total:</span>
+                <span id="cart-total" class="font-extrabold text-xl text-pink-600 dark:text-pink-400">R$ 0,00</span>
+            </div>
+            <button onclick="checkoutWhatsApp()" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-bold transition flex items-center justify-center gap-2">
+                <i class="fab fa-whatsapp text-xl"></i> Finalizar Pedido
+            </button>
+        </div>
+    </div>
+
+    <div class="fixed bottom-6 right-6 z-40 flex flex-col items-end">
+        <div id="chatbot-window" class="chat-window flex-col bg-white dark:bg-gray-800 w-80 rounded-2xl shadow-2xl mb-4 border border-pink-100 dark:border-gray-750 overflow-hidden">
+            <div class="bg-pink-600 p-4 text-white flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🤖</span>
+                    <span class="font-bold">Atendente Amor Doce</span>
+                </div>
+                <button onclick="toggleChatbot()" class="text-white hover:text-gray-200 text-xl">&times;</button>
+            </div>
+            <div id="chat-messages" class="p-4 flex-grow overflow-y-auto h-64 space-y-3 bg-gray-50 dark:bg-gray-750 text-sm">
+                </div>
+            <div class="p-3 border-t border-gray-100 dark:border-gray-700 flex gap-2 bg-white dark:bg-gray-800">
+                <input type="text" id="chat-input" placeholder="Digite sua resposta..." class="w-full border dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-transparent focus:outline-none focus:ring-1 focus:ring-pink-500 text-gray-850 dark:text-white">
+                <button onclick="handleSendChat()" class="bg-pink-500 text-white px-3 py-2 rounded-lg hover:bg-pink-600">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+        <button onclick="toggleChatbot()" class="bg-pink-600 text-white rounded-full p-4 shadow-xl hover:bg-pink-700 transition transform hover:scale-110">
+            <i class="fas fa-comments text-2xl"></i>
+        </button>
+    </div>
+
+    <div id="exit-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 items-center justify-center">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 max-w-sm w-full mx-4 text-center shadow-2xl relative border-4 border-pink-500">
+            <button onclick="closeExitModal()" class="absolute top-3 right-3 text-2xl text-gray-400 hover:text-gray-200">&times;</button>
+            <span class="text-5xl">🎁</span>
+            <h3 class="text-3xl font-extrabold text-pink-600 dark:text-pink-400 mt-4">ESPERE!</h3>
+            <p class="text-gray-600 dark:text-gray-300 mt-2">Temos uma surpresa doce antes de você ir embora!</p>
+            <div class="bg-pink-100 dark:bg-pink-900 text-pink-700 dark:text-pink-300 font-extrabold text-4xl py-4 rounded-xl my-4">
+                30% OFF
+            </div>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">Use o cupom <span class="font-bold text-pink-600 dark:text-pink-400">AMOR30</span> no seu pedido para garantir o desconto.</p>
+            <button onclick="closeExitModal()" class="w-full bg-pink-500 hover:bg-pink-600 text-white py-3 rounded-lg font-bold transition">Aproveitar Agora</button>
+        </div>
+    </div>
+
+    <footer class="bg-gray-900 text-white py-8 mt-auto border-t-4 border-pink-500">
+        <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="text-center md:text-left">
+                <h4 class="text-xl font-bold text-pink-500">Amor Doce</h4>
+                <p class="text-gray-400 text-sm mt-1">Levando a doçura da vida até você.</p>
+            </div>
+            
+            <div class="flex gap-6 text-2xl">
+                <a href="https://facebook.com" target="_blank" class="text-gray-400 hover:text-blue-500 transition"><i class="fab fa-facebook"></i></a>
+                <a href="https://instagram.com" target="_blank" class="text-gray-400 hover:text-pink-500 transition"><i class="fab fa-instagram"></i></a>
+                <a href="https://tiktok.com" target="_blank" class="text-gray-400 hover:text-pink-400 transition"><i class="fab fa-tiktok"></i></a>
+            </div>
+            
+            <p class="text-gray-500 text-sm">&copy; 2026 Amor Doce. Desenvolvido por <span class="text-pink-400 font-semibold">Jullia Magalhães</span>. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <div vw class="enabled">
+        <div vw-access-button class="active"></div>
+        <div vw-plugin-wrapper>
+            <div class="vw-plugin-top-wrapper"></div>
+        </div>
+    </div>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script>
+        new window.VLibras.Widget('https://vlibras.gov.br/app');
+    </script>
+
+    <script>
+        // --- RECURSO DE LEITURA DE TEXTO (TEXT-TO-SPEECH) ---
+        let isSpeaking = false;
+        let speechUtterance = null;
+
+        function toggleSpeech() {
+            const speechIcon = document.getElementById("speech-icon");
+
+            if (isSpeaking) {
+                window.speechSynthesis.cancel();
+                isSpeaking = false;
+                speechIcon.className = "fas fa-volume-up";
+                return;
+            }
+
+            // Coleta texto descritivo dos produtos e títulos na página
+            let textToRead = "Bem-vindo a Amor Doce. Doces e Salgados. ";
+            textToRead += "Nossos Doces: Bolo Supremo por doze reais. Brigadeiro Gourmet por quatro reais e cinquenta centavos. Donut Rosa por oito reais. Torta de Morango por dez reais. ";
+            textToRead += "Nossos Salgados: Coxinha de Frango por seis reais. Empada de Palmito por sete reais. Pão de Queijo Recheado por cinco reais e cinquenta centavos. Mini Pizza por oito reais e cinquenta centavos.";
+
+            speechUtterance = new SpeechSynthesisUtterance(textToRead);
+            speechUtterance.lang = "pt-BR";
+
+            // Escolha de gênero de voz mapeado por keywords de sistema padrão
+            const voices = window.speechSynthesis.getVoices();
+            const selectedGender = document.getElementById("voice-gender").value;
+            
+            // Encontra uma voz em português brasileiro correspondente
+            let selectedVoice = voices.find(voice => voice.lang.includes("pt-BR") && voice.name.toLowerCase().includes(selectedGender === "female" ? "maria" : "daniel"));
+            
+            // Fallback caso nomes específicos não estejam disponíveis (procura por qualquer voz em PT)
+            if (!selectedVoice) {
+                const ptVoices = voices.filter(voice => voice.lang.includes("pt"));
+                if (ptVoices.length > 0) {
+                    if (selectedGender === "female") {
+                        selectedVoice = ptVoices[0]; // Geralmente a primeira voz do sistema costuma ser feminina
+                    } else {
+                        selectedVoice = ptVoices[ptVoices.length - 1]; // Alternativa para masculina
+                    }
+                }
+            }
+
+            if (selectedVoice) {
+                speechUtterance.voice = selectedVoice;
+            }
+
+            speechUtterance.onend = () => {
+                isSpeaking = false;
+                speechIcon.className = "fas fa-volume-up";
+            };
+
+            speechUtterance.onerror = () => {
+                isSpeaking = false;
+                speechIcon.className = "fas fa-volume-up";
+            };
+
+            window.speechSynthesis.speak(speechUtterance);
+            isSpeaking = true;
+            speechIcon.className = "fas fa-volume-mute text-red-500";
+        }
+
+        // Garante o carregamento das vozes do sistema
+        window.speechSynthesis.onvoiceschanged = () => {};
+
+        // --- GERENCIAMENTO DE TEMA (CLARO/ESCURO) ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById("theme-icon");
+            
+            if (html.classList.contains("dark")) {
+                html.classList.remove("dark");
+                icon.className = "fas fa-moon";
+                localStorage.setItem("theme", "light");
+            } else {
+                html.classList.add("dark");
+                icon.className = "fas fa-sun";
+                localStorage.setItem("theme", "dark");
+            }
+        }
+
+        (function initTheme() {
+            const html = document.documentElement;
+            const savedTheme = localStorage.getItem("theme");
+            const icon = document.getElementById("theme-icon");
+            
+            if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+                html.classList.add("dark");
+                if (icon) icon.className = "fas fa-sun";
+            } else {
+                html.classList.remove("dark");
+                if (icon) icon.className = "fas fa-moon";
+            }
+        })();
+
+        // --- GERENCIAMENTO DE PRODUTOS ---
+        let cart = [];
+
+        function changeQty(id, amount) {
+            const el = document.getElementById(`qty-${id}`);
+            let val = parseInt(el.innerText);
+            val = Math.max(1, val + amount);
+            el.innerText = val;
+        }
+
+        function addToCart(id, name, price) {
+            const qtyElement = document.getElementById(`qty-${id}`);
+            const quantity = parseInt(qtyElement.innerText);
+            
+            const existingItem = cart.find(item => item.id === id);
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({ id, name, price, quantity });
+            }
+            
+            qtyElement.innerText = "1";
+            updateCart();
+            openCart();
+        }
+
+        function updateCart() {
+            const cartItemsEl = document.getElementById("cart-items");
+            const cartCountEl = document.getElementById("cart-count");
+            const cartTotalEl = document.getElementById("cart-total");
+            
+            if (cart.length === 0) {
+                cartItemsEl.innerHTML = '<p class="text-gray-500 dark:text-gray-400 text-center">Seu carrinho está vazio.</p>';
+                cartCountEl.innerText = '0';
+                cartTotalEl.innerText = 'R$ 0,00';
+                return;
+            }
+            
+            let total = 0;
+            let count = 0;
+            cartItemsEl.innerHTML = "";
+            
+            cart.forEach((item, index) => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                count += item.quantity;
+                
+                cartItemsEl.innerHTML += `
+                    <div class="flex justify-between items-center bg-gray-50 dark:bg-gray-700 p-2 rounded-lg border dark:border-gray-650">
+                        <div>
+                            <h4 class="font-bold text-sm text-gray-800 dark:text-gray-100">${item.name}</h4>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">${item.quantity}x R$ ${item.price.toFixed(2).replace('.', ',')}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-pink-600 dark:text-pink-400 text-sm">R$ ${subtotal.toFixed(2).replace('.', ',')}</span>
+                            <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700 text-sm"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            cartCountEl.innerText = count;
+            cartTotalEl.innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function toggleCart() {
+            const drawer = document.getElementById("cart-drawer");
+            drawer.classList.toggle("translate-x-full");
+        }
+
+        function openCart() {
+            const drawer = document.getElementById("cart-drawer");
+            drawer.classList.remove("translate-x-full");
+        }
+
+        function checkoutWhatsApp() {
+            if (cart.length === 0) {
+                alert("Adicione itens ao carrinho antes de finalizar!");
+                return;
+            }
+            
+            let msg = "🧁 *Amor Doce - Novo Pedido!* 🧁\n\n";
+            let total = 0;
+            cart.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                msg += `👉 *${item.name}*\n   Quantidade: ${item.quantity}\n   Subtotal: R$ ${subtotal.toFixed(2).replace('.', ',')}\n\n`;
+            });
+            
+            msg += `💰 *Total: R$ ${total.toFixed(2).replace('.', ',')}*`;
+            
+            const phone = "5500000000000"; 
+            const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`;
+            window.open(url, "_blank");
+        }
+
+        // --- MENU HAMBURGUER ---
+        const menuBtn = document.getElementById("menu-btn");
+        const closeMenuBtn = document.getElementById("close-menu");
+        const mobileMenu = document.getElementById("mobile-menu");
+
+        menuBtn.addEventListener("click", () => mobileMenu.classList.remove("hidden"));
+        closeMenuBtn.addEventListener("click", () => mobileMenu.classList.add("hidden"));
+        mobileMenu.addEventListener("click", (e) => {
+            if(e.target === mobileMenu) mobileMenu.classList.add("hidden");
+        });
+        function closeMenu() {
+            mobileMenu.classList.add("hidden");
+        }
+
+        // --- CHATBOT ---
+        let chatStep = 0;
+        let userName = "";
+
+        function toggleChatbot() {
+            const win = document.getElementById("chatbot-window");
+            win.classList.toggle("active");
+            if(win.classList.contains("active") && chatStep === 0) {
+                nextChatStep();
+            }
+        }
+
+        function addChatMessage(text, sender) {
+            const container = document.getElementById("chat-messages");
+            const bubble = document.createElement("div");
+            bubble.className = `p-2.5 rounded-xl max-w-[85%] ${
+                sender === 'bot' 
+                    ? 'bg-pink-100 dark:bg-pink-900 text-pink-900 dark:text-pink-100 self-start' 
+                    : 'bg-pink-600 text-white self-end ml-auto'
+            }`;
+            bubble.innerHTML = text;
+            container.appendChild(bubble);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleSendChat() {
+            const input = document.getElementById("chat-input");
+            const text = input.value.trim();
+            if(!text) return;
+
+            addChatMessage(text, 'user');
+            input.value = "";
+
+            setTimeout(() => {
+                processUserResponse(text);
+            }, 600);
+        }
+
+        function nextChatStep() {
+            if(chatStep === 0) {
+                addChatMessage("Olá! Seja muito bem-vindo à Amor Doce! 🧁✨", 'bot');
+                setTimeout(() => {
+                    addChatMessage("Qual é o seu lindo nome?", 'bot');
+                    chatStep = 1;
+                }, 800);
+            }
+        }
+
+        function processUserResponse(response) {
+            if(chatStep === 1) {
+                userName = response;
+                addChatMessage(`Olá, *${userName}*! É um grande prazer te atender! ❤️`, 'bot');
+                setTimeout(() => {
+                    showMenuOptions();
+                }, 800);
+            } else if (chatStep === 2) {
+                switch(response) {
+                    case "1":
+                        addChatMessage("Você pode navegar em nosso site para ver os nossos deliciosos <strong>Doces</strong> e <strong>Salgados</strong>! Se precisar, basta me chamar.", 'bot');
+                        break;
+                    case "2":
+                        addChatMessage("Ótima escolha! Adicione seus itens favoritos nos cards e finalize o pedido abrindo seu carrinho.", 'bot');
+                        break;
+                    case "3":
+                        addChatMessage("Você pode nos enviar um e-mail em: <strong>contato@amordoce.com</strong> 📧", 'bot');
+                        break;
+                    case "4":
+                        addChatMessage("Aguarde um momentinho que estarei encaminhando você para falar com um atendente...", 'bot');
+                        setTimeout(() => {
+                            window.open("https://api.whatsapp.com/send?phone=5500000000000&text=Olá! Gostaria de falar com um atendente.", "_blank");
+                        }, 1500);
+                        break;
+                    case "5":
+                        addChatMessage("Muito obrigado pelo seu contato! Se precisar, estarei por aqui. Tenha um dia muito doce! 🥰🍭", 'bot');
+                        chatStep = 0;
+                        break;
+                    default:
+                        addChatMessage("Desculpe, não entendi. Digite um número de 1 a 5 para eu te ajudar:", 'bot');
+                        setTimeout(() => showMenuOptions(false), 500);
+                }
+            }
+        }
+
+        function showMenuOptions(greeting = true) {
+            let menuText = "";
+            if (greeting) {
+                menuText += "O que você deseja hoje?<br><br>";
+            }
+            menuText += "1 - Menu Produtos<br>2 - Fazer Pedido<br>3 - Enviar e-mail<br>4 - Falar com um humano<br>5 - Sair";
+            addChatMessage(menuText, 'bot');
+            chatStep = 2;
+        }
+
+        // --- MODAL DE SAÍDA ---
+        let modalShown = false;
+        document.addEventListener("mouseleave", function(e) {
+            if (e.clientY < 0 && !modalShown) {
+                document.getElementById("exit-modal").classList.add("active");
+                modalShown = true;
+            }
+        });
+
+        function closeExitModal() {
+            document.getElementById("exit-modal").classList.remove("active");
+        }
+    </script>
+</body>
+</html>
